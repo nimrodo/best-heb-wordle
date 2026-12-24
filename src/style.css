@@ -1,18 +1,38 @@
 :root {
+  color-scheme: dark;
   --bg: #0d0b26;
   --panel: #14113a;
   --mint: #2dffb2;
   --amber: #ffc531;
   --pink: #ff4fa3;
   --text: #efeaff;
-  --tile: min(14.5vw, 62px);
+  /* Short screens shrink the tiles so the keyboard stays in view; 392px is everything but the six rows. */
+  --tile: min(14.5vw, 62px, max(36px, (100dvh - 392px) / 6));
   --gap: 7px;
+  /* Type scale. rem, so the browser's text size setting applies. Board tiles scale with the tile instead. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.875rem;
   /* Absent tile and key outline: 3.7:1 or better against the board and tile backgrounds. */
   --absent-edge: #6f66c4;
 }
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+}
+::selection {
+  background: var(--pink);
+  color: var(--bg);
+}
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+input {
+  caret-color: var(--pink);
 }
 body {
   margin: 0;
@@ -33,7 +53,7 @@ body {
 
 header {
   width: 100%;
-  padding: 16px 18px 0;
+  padding: 10px 14px 0;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -41,6 +61,7 @@ header {
 h1 {
   grid-column: 2;
   margin: 0;
+  /* The wordmark is fixed: the header has no spare width for it to grow. */
   font-size: 30px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -81,12 +102,15 @@ h1 {
   top: 64px;
   left: 50%;
   translate: -50% 0;
-  z-index: 10;
+  /* Above the sheets: copying a link reports here. */
+  z-index: 30;
+  width: max-content;
+  max-width: calc(100% - 32px);
   padding: 10px 20px;
   border-radius: 14px;
   background: var(--pink);
   color: #fff;
-  font-size: 20px;
+  font-size: var(--text-lg);
   font-weight: 800;
   box-shadow: 0 0 30px var(--pink);
   opacity: 0;
@@ -216,7 +240,7 @@ h1 {
   display: inline-block;
   padding: 3px 14px;
   border-radius: 99px;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   font-weight: 800;
   border: 2px solid var(--amber);
   color: var(--amber);
@@ -224,9 +248,12 @@ h1 {
 }
 
 button {
+  font: inherit;
   color: inherit;
   border: 0;
   cursor: pointer;
+  /* Typing a doubled letter quickly must not zoom the page. */
+  touch-action: manipulation;
 }
 .keyboard {
   display: grid;
@@ -248,8 +275,7 @@ button {
   min-width: 0;
   height: 56px;
   padding: 0;
-  font: inherit;
-  font-size: 22px;
+  font-size: var(--text-xl);
   font-weight: 600;
   border-radius: 14px;
   background: #231e5c;
@@ -262,7 +288,7 @@ button {
 .key[data-key="enter"],
 .key[data-key="backspace"] {
   flex-basis: calc(var(--unit) * 1.5);
-  font-size: 13px;
+  font-size: var(--text-xs);
 }
 /* Keys mirror tiles: present is hollow, not solid, so no corner marks are needed. */
 .key.correct {
@@ -380,6 +406,9 @@ button {
   width: min(100%, 460px);
   padding: 28px 20px 24px;
   border-radius: 26px 26px 0 0;
+  /* Larger text can make a sheet taller than the screen. */
+  max-height: 100dvh;
+  overflow-y: auto;
   background: var(--panel);
   display: grid;
   gap: 12px;
@@ -399,39 +428,58 @@ button {
 }
 .sheet h2 {
   margin: 0;
-  font-size: 30px;
+  font-size: var(--text-2xl);
   font-weight: 800;
   text-shadow: 0 0 14px var(--pink);
 }
 .sheet p {
   margin: 0;
+  text-wrap: pretty;
+}
+/* A little extra leading for light text on the dark panel. */
+.sheet p,
+.sheet li {
+  line-height: 1.45;
+}
+h1,
+.sheet h2 {
+  text-wrap: balance;
+}
+.stat b,
+.dist {
+  font-variant-numeric: tabular-nums;
 }
 .sheet-sub {
-  font-size: 18px;
+  font-size: var(--text-lg);
+}
+.sheet .sheet-sub {
+  text-wrap: balance;
 }
 .sheet-close {
   position: absolute;
-  top: 12px;
-  inset-inline-start: 14px;
-  font-size: 20px;
-  padding: 6px 10px;
+  top: 8px;
+  inset-inline-start: 8px;
+  min-width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
   background: none;
 }
 .solution-row {
   --tile: 48px;
 }
 .meaning {
-  font-size: 17px;
+  font-size: var(--text-lg);
   line-height: 1.5;
 }
 .credit {
-  font-size: 13px;
+  font-size: var(--text-xs);
   opacity: 0.7;
 }
 .new-puzzle {
-  font: inherit;
   font-weight: 800;
-  font-size: 22px;
+  font-size: var(--text-xl);
   width: 100%;
   padding: 14px;
   border-radius: 16px;
@@ -440,8 +488,7 @@ button {
   box-shadow: 0 0 22px var(--pink);
 }
 .secondary {
-  font: inherit;
-  font-size: 18px;
+  font-size: var(--text-lg);
   width: 100%;
   padding: 12px;
   border-radius: 16px;
@@ -453,11 +500,14 @@ button {
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: 4px;
 }
+/* 44px tall; narrower because four of them share the header with the wordmark. */
 .icon {
+  min-width: 38px;
+  height: 44px;
+  border-radius: 12px;
   background: none;
-  padding: 6px;
+  padding: 0;
   display: grid;
   place-items: center;
 }
@@ -466,9 +516,10 @@ button {
   margin-top: auto;
 }
 .sheet .report {
-  font-size: 0.85rem;
+  font-size: var(--text-xs);
   color: inherit;
   opacity: 0.75;
+  padding: 6px 12px;
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet {
@@ -476,10 +527,10 @@ button {
   }
 }
 .sheet .link {
-  font: inherit;
-  font-size: 0.95rem;
+  font-size: var(--text-md);
   background: none;
   text-decoration: underline;
+  padding: 6px 12px;
 }
 .stat-tiles {
   display: grid;
@@ -496,11 +547,11 @@ button {
   border: 2px solid #342d78;
 }
 .stat b {
-  font-size: 24px;
+  font-size: var(--text-xl);
   font-weight: 800;
 }
 .stat span {
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .dist {
   display: grid;
@@ -533,8 +584,7 @@ button {
   list-style: none;
   display: grid;
   gap: 4px;
-  font-size: 16px;
-  line-height: 1.4;
+  font-size: var(--text-md);
 }
 .example {
   display: grid;
@@ -543,14 +593,14 @@ button {
 }
 .example p,
 .sheet-note {
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .example-row {
   --tile: 40px;
   --gap: 5px;
 }
 .example-row .tile {
-  font-size: 22px;
+  font-size: var(--text-xl);
   border-radius: 9px;
 }
 .sheet-note {
@@ -560,7 +610,7 @@ button {
   text-align: start;
 }
 .sheet-note .hard-badge {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   padding: 2px 10px;
   flex: none;
 }
@@ -568,11 +618,7 @@ button {
   gap: 8px;
   padding-top: 22px;
 }
-.sheet.help h2 {
-  font-size: 26px;
-}
 .sheet.help .new-puzzle {
-  font-size: 20px;
   padding: 11px;
 }
 .credits {
@@ -581,7 +627,7 @@ button {
   list-style: none;
   display: grid;
   gap: 6px;
-  font-size: 16px;
+  font-size: var(--text-md);
 }
 .sheet a {
   color: var(--mint);
@@ -594,7 +640,7 @@ button {
 }
 .send-input {
   font: inherit;
-  font-size: 22px;
+  font-size: var(--text-xl);
   width: 100%;
   padding: 12px;
   border-radius: 16px;
@@ -604,12 +650,12 @@ button {
   border: 2px solid #342d78;
 }
 .send-input.link-field {
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .send-error {
   min-height: 1.4em;
   color: var(--pink);
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 .new-puzzle:disabled {
   opacity: 0.5;

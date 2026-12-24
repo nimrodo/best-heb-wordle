@@ -1,6 +1,6 @@
-import "@fontsource/rubik/hebrew-400.css";
-import "@fontsource/rubik/hebrew-600.css";
-import "@fontsource/rubik/hebrew-800.css";
+import "@fontsource/rubik/400.css";
+import "@fontsource/rubik/600.css";
+import "@fontsource/rubik/800.css";
 import "./style.css";
 import { isHardSolution, type SolutionEntry } from "./game/draw";
 import {
@@ -254,6 +254,8 @@ window.addEventListener("keydown", (e) => {
   }
   // Typing in the send sheet's word field is not Puzzle input.
   if (e.target instanceof HTMLInputElement) return;
+  // Enter on a focused button or link activates it rather than submitting a Guess.
+  if (e.key === "Enter" && e.target instanceof Element && e.target.closest("button, a")) return;
   const event = eventFromKeyboard(e);
   if (!event) return;
   e.preventDefault();
