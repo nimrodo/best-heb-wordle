@@ -258,7 +258,7 @@ Empty: Tile Well with a Tile Rim border. Filled: Typing Violet border and glow. 
 
 ### Sheets
 
-Bottom sheets on Panel with rounded top corners, a close button at the inline start, centred content and a 12px gap. They slide up in 350ms once, scroll if taller than the screen, and make everything behind them inert.
+Native modal `<dialog>` bottom sheets on Panel with rounded top corners, a close button at the inline start, centred content and a 12px gap. They slide up in 350ms once, scroll if taller than the screen, and close on Esc, the back gesture or a backdrop tap.
 
 ### Inputs
 

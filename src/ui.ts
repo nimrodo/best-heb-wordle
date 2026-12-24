@@ -151,8 +151,9 @@ function announcement(state: GameState): string {
   return sub ? `${headline} ${sub}` : `${headline} המילה הייתה: ${solutionText(state)}`;
 }
 
-// Every sheet shares a backdrop that closes it, and (unless `closable` is false) a close button.
-// `dismiss` is the key both send; `title` is the heading the dialog is labelled by, with element id `id`.
+// Every sheet is shown in the one modal dialog, with (unless `closable` is false) a close button.
+// `dismiss` is the key sent by that button, a backdrop tap, Esc and the back gesture; "stay" means
+// only the sheet's own buttons answer. `title` is the heading the dialog is labelled by, with id `id`.
 type Shell = {
   id: string;
   title: string;
@@ -162,20 +163,19 @@ type Shell = {
   closable?: boolean;
 };
 
-function sheet({ id, title, dismiss, cls = "", role = "dialog", closable = true }: Shell, content: string): string {
-  return `
-    <div class="backdrop" data-key="${dismiss}"></div>
-    <section class="${`sheet ${cls}`.trim()}" role="${role}" aria-modal="true" aria-labelledby="${id}">
-      ${closable ? `<button class="sheet-close" data-key="${dismiss}" aria-label="סגירה">${icon(CROSS, 20)}</button>` : ""}
-      <h2 id="${id}">${title}</h2>
-      ${content}
-    </section>`;
+type Sheet = { id: string; cls: string; role: string; dismiss: string; html: string };
+
+function sheet({ id, title, dismiss, cls = "", role = "dialog", closable = true }: Shell, content: string): Sheet {
+  const close = closable
+    ? `<button class="sheet-close" data-key="${dismiss}" aria-label="סגירה">${icon(CROSS, 20)}</button>`
+    : "";
+  return { id, cls, role, dismiss, html: `${close}<h2 id="${id}">${title}</h2>${content}` };
 }
 
 const SENT_LINE = "חידה שנשלחה אליך";
 
 // Over a link, only the two buttons answer: a stray tap on the backdrop must not lose the sent word.
-function abandonDialog(sent = false): string {
+function abandonDialog(sent = false): Sheet {
   const title = sent ? "לפתוח את החידה שנשלחה?" : "להתחיל חידה חדשה?";
   return sheet(
     { id: "confirm-title", title, dismiss: sent ? "stay" : "close", role: "alertdialog", closable: false },
@@ -188,7 +188,7 @@ function abandonDialog(sent = false): string {
 // Whether the share sheet exists here; otherwise the button copies the link.
 export const canShare = () => typeof navigator.share === "function";
 
-function sendSheet({ input, error, link }: Extract<Overlay, { kind: "send" }>, loading: boolean): string {
+function sendSheet({ input, error, link }: Extract<Overlay, { kind: "send" }>, loading: boolean): Sheet {
   const title = { id: "send-title", title: "שליחת מילה", dismiss: "close" };
   if (link) {
     return sheet(
@@ -211,7 +211,7 @@ function sendSheet({ input, error, link }: Extract<Overlay, { kind: "send" }>, l
   );
 }
 
-function statsSheet(stats: Stats): string {
+function statsSheet(stats: Stats): Sheet {
   const sum = summarise(stats);
   const tile = (value: number | string, label: string) =>
     `<div class="stat"><b>${value}</b><span>${label}</span></div>`;
@@ -249,7 +249,7 @@ function exampleRow({ word, index, mark }: (typeof EXAMPLES)[number]): string {
   return `<div class="row example-row">${tiles.join("")}</div>`;
 }
 
-function howToPlaySheet(sent: boolean): string {
+function howToPlaySheet(sent: boolean): Sheet {
   return sheet(
     { id: "help-title", title: "איך משחקים", dismiss: "close", cls: "help" },
     `${sent ? `<p class="sheet-sub">${SENT_LINE}</p>` : ""}
@@ -265,7 +265,7 @@ function howToPlaySheet(sent: boolean): string {
   );
 }
 
-function aboutSheet(): string {
+function aboutSheet(): Sheet {
   return sheet(
     { id: "about-title", title: "אודות", dismiss: "close", cls: "about" },
     `<p class="sheet-sub">קוד המקור פתוח ברישיון AGPL-3.0:<br><a href="${SOURCE_URL}" target="_blank" rel="noopener">github.com/nimrodo/best-heb-wordle</a></p>
@@ -280,8 +280,8 @@ function aboutSheet(): string {
 
 const MEANING_CREDIT = "מקור: ויקימילון";
 
-function endSheet(state: GameState, meaning: string | null): string {
-  if (state.status === "playing") return "";
+function endSheet(state: GameState, meaning: string | null): Sheet | null {
+  if (state.status === "playing") return null;
   const { headline, sub } = resultCopy(state.status, state.guesses.length);
   const solutionTiles = [...state.solution]
     .map((letter, i) => `<div class="tile correct" aria-hidden="true">${displayLetter(letter, i)}</div>`)
@@ -310,10 +310,17 @@ export function showHeart(): void {
   heart.addEventListener("animationend", () => heart.classList.remove("show"), { once: true });
 }
 
-// The toast is a live region that outlives re-renders (it sits outside the app root), so
-// screen readers announce each new message instead of seeing a fresh element every time.
+const sheetDialog = () => document.getElementById("sheet") as HTMLDialogElement;
+
+// The toast regions outlive re-renders, so screen readers announce each new message instead of
+// seeing a fresh element every time. An open sheet makes the page's own region inert.
 export function showToast(message: string | null): void {
-  const toast = document.getElementById("toast")!;
+  const inSheet = sheetDialog().open;
+  showIn(document.getElementById(inSheet ? "sheet-toast" : "toast")!, message);
+  showIn(document.getElementById(inSheet ? "toast" : "sheet-toast")!, null);
+}
+
+function showIn(toast: HTMLElement, message: string | null): void {
   toast.classList.remove("show");
   toast.textContent = message ?? "";
   if (message) {
@@ -329,7 +336,7 @@ function announceResult(message: string): void {
   if (region.textContent !== message) region.textContent = message;
 }
 
-function overlayHtml(overlay: Overlay, { loading, sent }: GameState): string {
+function overlaySheet(overlay: Overlay, { loading, sent }: GameState): Sheet {
   switch (overlay.kind) {
     case "confirm":
       return abandonDialog(overlay.sent);
@@ -348,17 +355,58 @@ function overlayHtml(overlay: Overlay, { loading, sent }: GameState): string {
 function focusSelector(overlay: Overlay | null): string {
   switch (overlay?.kind) {
     case "confirm":
-      return ".sheet .secondary";
+      return ".secondary";
     case "stats":
-      return ".sheet .sheet-close";
+      return ".sheet-close";
     case "how":
     case "about":
-      return ".sheet .new-puzzle, .sheet .secondary";
+      return ".new-puzzle, .secondary";
     case "send":
-      return ".sheet input:not([disabled], [readonly])";
+      return "input:not([disabled], [readonly])";
     default:
-      return ".sheet .new-puzzle";
+      return ".new-puzzle";
   }
+}
+
+// What a close request on the open sheet sends; null while no sheet should be up.
+let dismiss: (() => void) | null = null;
+// The header button a keyboard user opened the sheet with, to give focus back to.
+let opener: string | null = null;
+let wired = false;
+
+function wireDialog(dialog: HTMLDialogElement): void {
+  wired = true;
+  // Esc and the back gesture: the state decides, and the render closes the dialog.
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    dismiss?.();
+  });
+  // Some close requests cannot be prevented, so the state catches up (or reopens the sheet).
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) dismiss?.();
+  });
+  // A backdrop tap: pressed and released outside the sheet, so a drag out of it does not count.
+  const outside = (e: MouseEvent) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let pressedOutside = false;
+  dialog.addEventListener("pointerdown", (e) => {
+    pressedOutside = e.target === dialog && outside(e);
+  });
+  dialog.addEventListener("click", (e) => {
+    if (pressedOutside && e.target === dialog && outside(e)) dismiss?.();
+    pressedOutside = false;
+  });
+}
+
+function bindKeys(container: HTMLElement, onKey: Handlers["onKey"]): void {
+  container.querySelectorAll<HTMLButtonElement>("[data-key]").forEach((button) => {
+    button.addEventListener("click", () => {
+      onKey(button.dataset.key!);
+      button.blur();
+    });
+  });
 }
 
 // While a Guess is being revealed the caller passes the state from before it, with that
@@ -372,35 +420,60 @@ export function render(
 ): void {
   const spent = state.guesses.length - (revealing ? 1 : 0);
   if (state.status === "playing") won = null;
-  const shownSheet = root.querySelector(".sheet")?.getAttribute("aria-labelledby");
+  const focused = document.activeElement;
+  const focusedKey =
+    focused instanceof HTMLElement && focused.matches(":focus-visible") ? (focused.dataset.key ?? null) : null;
   root.innerHTML = `
     <header><div class="lives" aria-hidden="true">${lives(spent)}</div><h1>וורדל</h1><nav>${action("how", "איך משחקים", HELP)}${action("send", "שליחת מילה", SEND)}${action("stats", "סטטיסטיקה", BARS)}${state.status === "playing" ? action("new", "חידה חדשה", AGAIN) : ""}</nav></header>
     <div class="hard-slot">${state.hard ? '<span class="hard-badge">מילה קשה</span>' : ""}${state.sent && state.guesses.length === 0 ? `<span>${SENT_LINE}</span>` : ""}</div>
     <div class="board">${board(state, revealing)}</div>
-    ${view.sheet === "dismissed" ? '<button class="new-puzzle bar" data-key="new">חידה חדשה</button>' : `<div class="keyboard">${keyboard(state)}</div>`}
-    ${view.overlay ? overlayHtml(view.overlay, state) : view.sheet === "open" ? endSheet(state, view.meaning) : ""}`;
-  const sheetEl = root.querySelector<HTMLElement>(".sheet");
-  if (sheetEl) {
-    // A sheet that was already up stays put instead of sliding in again.
-    if (sheetEl.getAttribute("aria-labelledby") === shownSheet) sheetEl.style.animation = "none";
-    // What is behind a sheet can't be focused or read.
-    for (const el of root.children) if (!el.matches(".backdrop, .sheet")) el.setAttribute("inert", "");
-  }
-  showToast(state.toast);
+    ${view.sheet === "dismissed" ? '<button class="new-puzzle bar" data-key="new">חידה חדשה</button>' : `<div class="keyboard">${keyboard(state)}</div>`}`;
+  bindKeys(root, handlers.onKey);
   announceResult(announcement(state));
   if (revealing) startReveal(root);
-  // A sheet with nothing to type into falls back to its close button.
-  const focusTarget = root.querySelector(focusSelector(view.overlay)) ?? root.querySelector(".sheet-close");
-  (focusTarget as HTMLElement | null)?.focus();
-  const form = root.querySelector<HTMLFormElement>("form.send-form");
-  form?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    handlers.onSendWord(form.querySelector("input")!.value);
-  });
-  root.querySelectorAll<HTMLButtonElement>("[data-key]").forEach((button) => {
-    button.addEventListener("click", () => {
-      handlers.onKey(button.dataset.key!);
-      button.blur();
+
+  const dialog = sheetDialog();
+  if (!wired) wireDialog(dialog);
+  const next = view.overlay
+    ? overlaySheet(view.overlay, state)
+    : view.sheet === "open"
+      ? endSheet(state, view.meaning)
+      : null;
+  if (next) {
+    dialog.className = `sheet ${next.cls}`.trim();
+    dialog.setAttribute("role", next.role);
+    dialog.setAttribute("aria-labelledby", next.id);
+    dialog.setAttribute("closedby", next.dismiss === "stay" ? "none" : "closerequest");
+    const content = dialog.querySelector<HTMLElement>(".sheet-body")!;
+    content.innerHTML = next.html;
+    bindKeys(content, handlers.onKey);
+    const form = content.querySelector<HTMLFormElement>("form.send-form");
+    form?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      handlers.onSendWord(form.querySelector("input")!.value);
     });
-  });
+    dismiss = () => handlers.onKey(next.dismiss);
+    if (!dialog.open) {
+      opener = focusedKey;
+      dialog.showModal();
+    }
+    // A sheet with nothing to type into falls back to its close button.
+    const target = content.querySelector(focusSelector(view.overlay)) ?? content.querySelector(".sheet-close");
+    (target as HTMLElement | null)?.focus();
+  } else {
+    dismiss = null;
+    if (dialog.open) dialog.close();
+    if (opener) root.querySelector<HTMLElement>(`[data-key="${opener}"]`)?.focus();
+    opener = null;
+  }
+  showToast(state.toast);
+}
+
+const LOAD_FAILED = "הטעינה נכשלה";
+
+// Nothing can start without the word lists, so this never resolves: a reload is the way on.
+export function showLoadError(root: HTMLElement): Promise<never> {
+  root.innerHTML = `<div class="boot" role="alert"><p>${LOAD_FAILED}</p><button class="new-puzzle">לנסות שוב</button></div>`;
+  root.querySelector("button")!.addEventListener("click", () => location.reload());
+  return new Promise(() => {});
 }
