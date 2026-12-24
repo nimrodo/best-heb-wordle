@@ -9,7 +9,13 @@
   <body>
     <div id="toast" class="toast" role="status"></div>
     <div id="result" class="sr-only" role="status"></div>
-    <div id="app"></div>
+    <!-- Shown until the game draws; the text is TOAST_LOADING. -->
+    <div id="app"><p class="boot">הרשימה עדיין נטענת</p></div>
+    <!-- Every sheet. It has its own toast region because the page behind a modal dialog is inert. -->
+    <dialog id="sheet">
+      <div id="sheet-toast" class="toast" role="status"></div>
+      <div class="sheet-body"></div>
+    </dialog>
     <div id="heart" class="heart" aria-hidden="true">♥</div>
     <script type="module" src="/src/main.ts"></script>
   </body>

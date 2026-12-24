@@ -101,7 +101,6 @@ h1 {
   top: 64px;
   left: 50%;
   translate: -50% 0;
-  /* Above the sheets: copying a link reports here. */
   z-index: 30;
   width: max-content;
   max-width: calc(100% - 32px);
@@ -126,6 +125,15 @@ h1 {
   100% {
     opacity: 0;
   }
+}
+
+/* Before the game is drawn, or when it cannot be. */
+.boot {
+  margin: 40dvh auto 0;
+  max-width: 300px;
+  display: grid;
+  gap: 16px;
+  font-size: var(--text-lg);
 }
 
 .board {
@@ -396,32 +404,38 @@ button {
   }
 }
 
-/* End sheet: a bottom sheet over a dimmed board. Sliding is dropped under reduced motion. */
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  background: #05041599;
-}
+/* Sheets: a modal dialog along the bottom over a dimmed board. Sliding is dropped under reduced motion. */
 .sheet {
   position: fixed;
   inset: auto 0 0;
-  z-index: 21;
   margin: 0 auto;
   width: min(100%, 460px);
+  max-width: 100%;
+  border: 0;
   padding: 28px 20px 24px;
   border-radius: 26px 26px 0 0;
   /* Larger text can make a sheet taller than the screen. */
   max-height: 100dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--panel);
-  display: grid;
-  gap: 12px;
-  justify-items: center;
+  color: var(--text);
   box-shadow:
     0 0 0 1.5px #4d3fb8,
     0 -10px 50px #5a3fd855;
-  animation: slide-up 0.35s both;
+  /* Not `both`: a leftover translate would pin the sheet's toast to the sheet. */
+  animation: slide-up 0.35s backwards;
+}
+/* A scroll container, so a drag on the backdrop does not scroll the page. */
+.sheet::backdrop {
+  background: #05041599;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.sheet-body {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
 }
 @keyframes slide-up {
   from {
@@ -622,8 +636,10 @@ nav {
   flex: none;
 }
 .sheet.help {
-  gap: 8px;
   padding-top: 22px;
+}
+.sheet.help .sheet-body {
+  gap: 8px;
 }
 .sheet.help .new-puzzle {
   padding: 11px;

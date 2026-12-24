@@ -24,12 +24,24 @@ import {
   OLD_LINK_ID_PREFIX,
 } from "./game/sent";
 import { recordLoss, recordWin } from "./game/stats";
-import { canShare, type EndView, type Overlay, render, revealDuration, showHeart, showToast } from "./ui";
+import {
+  canShare,
+  type EndView,
+  type Overlay,
+  render,
+  revealDuration,
+  showHeart,
+  showLoadError,
+  showToast,
+} from "./ui";
 import { loadDefinitions, loadGuesses, loadSolutions } from "./words";
 
 const root = document.querySelector<HTMLDivElement>("#app")!;
 
-const solutions = await loadSolutions();
+const solutions = await loadSolutions().catch((error) => {
+  console.error("Failed to load the Solution list", error);
+  return showLoadError(root);
+});
 // Until the full Guess list arrives, only Solutions are known words.
 let words: ReadonlySet<string> = new Set(solutions.map((s: SolutionEntry) => s.word));
 let loading = true;
@@ -82,7 +94,8 @@ async function takeLink(): Promise<SentLink | null | "bad"> {
     loading = false;
   } catch (error) {
     console.error("Failed to load the Guess list", error);
-    return "bad";
+    // The link is not consumed yet, so retrying opens it again.
+    return showLoadError(root);
   }
   return words.has(word) ? { word, linkId } : "bad";
 }
@@ -194,7 +207,8 @@ function onKey(key: string): void {
   else if (key === "stats") openStats();
   else if (key === "how" || key === "about") setOverlay({ kind: key });
   else if (key === "close") setOverlay(null);
-  else if (key === "stay") return;
+  // A close request on a sheet that needs an answer: redraw, which reopens it if it closed.
+  else if (key === "stay") draw();
   else dispatch(eventFromKeyName(key));
 }
 
@@ -260,12 +274,6 @@ function draw(): void {
 }
 
 window.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    // The question over a link needs an explicit answer.
-    if (view.overlay?.kind === "confirm" && view.overlay.sent) return;
-    if (view.overlay) return setOverlay(null);
-    if (view.sheet === "open") return dismissEndSheet();
-  }
   // Typing in the send sheet's word field is not Puzzle input.
   if (e.target instanceof HTMLInputElement) return;
   // Enter on a focused button or link activates it rather than submitting a Guess.
