@@ -67,7 +67,7 @@ const TOAST_COPIED = "הקישור הועתק";
 const TOAST_COPY_FAILED = "ההעתקה לא הצליחה";
 const SHARE_TEXT = "הכנתי לך חידה בוורדל";
 
-// A link is consumed on arrival: it leaves the address bar, so a reload does not replay it.
+// A link is consumed once acted on (see consumeLink).
 // Its word is only trusted once it is checked against the full Guess list, so that is awaited.
 // Returns the sent link, null when there is no link, or "bad" when the link is unusable.
 async function takeLink(): Promise<SentLink | null | "bad"> {
@@ -75,9 +75,6 @@ async function takeLink(): Promise<SentLink | null | "bad"> {
   const payload = url.searchParams.get(LINK_PARAM);
   if (payload === null) return null;
   const linkId = decodeLinkId(url.searchParams.get(LINK_ID_PARAM));
-  url.searchParams.delete(LINK_PARAM);
-  url.searchParams.delete(LINK_ID_PARAM);
-  history.replaceState(null, "", url);
   const word = decodeWord(payload);
   if (word === null) return "bad";
   try {
@@ -88,6 +85,14 @@ async function takeLink(): Promise<SentLink | null | "bad"> {
     return "bad";
   }
   return words.has(word) ? { word, linkId } : "bad";
+}
+
+// A consumed link leaves the address bar, so a reload does not replay it.
+function consumeLink(): void {
+  const url = new URL(location.href);
+  url.searchParams.delete(LINK_PARAM);
+  url.searchParams.delete(LINK_ID_PARAM);
+  history.replaceState(null, "", url);
 }
 
 const incoming = await takeLink();
@@ -112,6 +117,8 @@ const sentWord = incoming && incoming !== "bad" ? incoming : null;
 const askFirst = sentWord !== null && restored?.status === "playing" && restored.guesses.length > 0;
 let state: GameState = askFirst || !sentWord ? (restored ?? randomPuzzle()) : sentPuzzle(sentWord);
 if (incoming === "bad") state = { ...state, toast: TOAST_BAD_LINK };
+// While the question is open the link stays, so a reload asks again.
+if (!askFirst) consumeLink();
 // Input is ignored while a submitted Guess is being revealed.
 let revealing = false;
 
@@ -151,6 +158,7 @@ function recordEnd(): void {
 function startPuzzle(): void {
   clearTimeout(sheetTimer);
   state = pendingSent ? sentPuzzle(pendingSent) : randomPuzzle();
+  if (pendingSent) consumeLink();
   pendingSent = null;
   view = freshView();
   persist();
@@ -186,6 +194,7 @@ function onKey(key: string): void {
   else if (key === "stats") openStats();
   else if (key === "how" || key === "about") setOverlay({ kind: key });
   else if (key === "close") setOverlay(null);
+  else if (key === "stay") return;
   else dispatch(eventFromKeyName(key));
 }
 
@@ -202,7 +211,10 @@ function askBeforeNewPuzzle(): void {
 
 // Closing the about sheet closes the whole help flow; "how" is the way back to the rules.
 function setOverlay(overlay: Overlay | null): void {
-  if (!overlay) pendingSent = null;
+  if (!overlay && pendingSent) {
+    pendingSent = null;
+    consumeLink();
+  }
   view = { ...view, overlay };
   draw();
 }
@@ -249,6 +261,8 @@ function draw(): void {
 
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    // The question over a link needs an explicit answer.
+    if (view.overlay?.kind === "confirm" && view.overlay.sent) return;
     if (view.overlay) return setOverlay(null);
     if (view.sheet === "open") return dismissEndSheet();
   }
@@ -271,7 +285,7 @@ persist();
 // A link opened over a Puzzle in progress asks before replacing it.
 if (askFirst) {
   pendingSent = sentWord;
-  view = { ...view, overlay: { kind: "confirm" } };
+  view = { ...view, overlay: { kind: "confirm", sent: true } };
 }
 // A restored Puzzle that had already ended shows its sheet at once.
 if (state.status === "playing") draw();

@@ -22,7 +22,8 @@ export type Handlers = { onKey: (key: string) => void; onSendWord: (input: strin
 // about sheet reached from it, and the send-a-word sheet: a word form, then (once the word
 // passed) the link to share. `input` and `error` keep a rejected word on screen.
 export type Overlay =
-  | { kind: "confirm" }
+  // `sent` marks the question asked because a link arrived over a Puzzle in progress.
+  | { kind: "confirm"; sent?: boolean }
   | { kind: "stats"; stats: Stats }
   | { kind: "how" }
   | { kind: "about" }
@@ -48,7 +49,15 @@ export function revealDuration(): number {
   return reducedMotion() ? REDUCED_FADE_MS : (WORD_LENGTH - 1) * STEP_MS + POP_MS;
 }
 
-type Row = { word: string; marks?: readonly (Mark | undefined)[]; reveal?: boolean; shake?: boolean; win?: boolean };
+// When the current win was first drawn: a redraw picks the bounce up where it was.
+let won: { solution: string; at: number } | null = null;
+
+function winElapsed(solution: string): number {
+  if (won?.solution !== solution) won = { solution, at: performance.now() };
+  return performance.now() - won.at;
+}
+
+type Row = { word: string; marks?: readonly (Mark | undefined)[]; reveal?: boolean; shake?: boolean; win?: number };
 
 function tile(letter: string, index: number, row: Row): string {
   const text = letter ? displayLetter(letter, index) : "";
@@ -61,8 +70,9 @@ function tile(letter: string, index: number, row: Row): string {
     return `<div class="tile filled reveal" style="--d:${delay}ms" data-mark="${mark}" ${ariaAttrs}>${text}</div>`;
   }
   const state = mark ?? (letter ? "filled" : "");
-  const cls = row.win ? `${state} win` : state;
-  const style = row.win ? ` style="--d:${index * WIN_STEP_MS}ms"` : "";
+  const bounce = row.win !== undefined;
+  const cls = bounce ? `${state} win` : state;
+  const style = bounce ? ` style="--d:${index * WIN_STEP_MS - (row.win ?? 0)}ms"` : "";
   return `<div class="tile ${cls}"${style} ${ariaAttrs}>${text}</div>`;
 }
 
@@ -77,7 +87,7 @@ function board(state: GameState, revealing: boolean): string {
       marks: guess?.marks,
       reveal: revealing && r === lastGuess,
       shake: typing && state.toast === TOAST_TOO_SHORT,
-      win: !revealing && state.status === "won" && r === lastGuess,
+      win: !revealing && state.status === "won" && r === lastGuess ? winElapsed(state.solution) : undefined,
     };
     const tiles = Array.from({ length: WORD_LENGTH }, (_, i) => tile(row.word[i] ?? "", i, row));
     rows.push(`<div class="row${row.shake ? " shake" : ""}">${tiles.join("")}</div>`);
@@ -100,6 +110,15 @@ const icon = (paths: string, size = 22) =>
   `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const CROSS = '<path d="M6 6l12 12M18 6 6 18"/>';
 const BACKSPACE = '<path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6.5-7z"/><path d="m11.5 9.5 5 5m0-5-5 5"/>';
+
+const HELP =
+  '<circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.2 2.6c-.9.5-1.4 1-1.4 2"/><path d="M12 17.3h.01"/>';
+const SEND = '<path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>';
+const BARS = '<path d="M5 20v-7M12 20V5M19 20v-10"/>';
+const AGAIN = '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/>';
+
+const action = (key: string, label: string, paths: string) =>
+  `<button class="icon" data-key="${key}">${icon(paths)}<span>${label}</span></button>`;
 
 // Visible text of the special keys. Enter's text is its accessible name; the Backspace icon needs a spoken one.
 const KEY_LABEL: Record<string, string> = { enter: "שליחה", backspace: icon(BACKSPACE) };
@@ -153,11 +172,15 @@ function sheet({ id, title, dismiss, cls = "", role = "dialog", closable = true 
     </section>`;
 }
 
-function abandonDialog(): string {
+const SENT_LINE = "חידה שנשלחה אליך";
+
+// Over a link, only the two buttons answer: a stray tap on the backdrop must not lose the sent word.
+function abandonDialog(sent = false): string {
+  const title = sent ? "לפתוח את החידה שנשלחה?" : "להתחיל חידה חדשה?";
   return sheet(
-    { id: "confirm-title", title: "להתחיל חידה חדשה?", dismiss: "close", role: "alertdialog", closable: false },
+    { id: "confirm-title", title, dismiss: sent ? "stay" : "close", role: "alertdialog", closable: false },
     `<p class="sheet-sub">החידה הנוכחית תיחשב כהפסד.</p>
-      <button class="new-puzzle" data-key="abandon">כן, חידה חדשה</button>
+      <button class="new-puzzle" data-key="abandon">${sent ? "כן, לפתוח" : "כן, חידה חדשה"}</button>
       <button class="secondary" data-key="close">להמשיך לשחק</button>`,
   );
 }
@@ -226,10 +249,11 @@ function exampleRow({ word, index, mark }: (typeof EXAMPLES)[number]): string {
   return `<div class="row example-row">${tiles.join("")}</div>`;
 }
 
-function howToPlaySheet(): string {
+function howToPlaySheet(sent: boolean): string {
   return sheet(
     { id: "help-title", title: "איך משחקים", dismiss: "close", cls: "help" },
-    `<ul class="rules">
+    `${sent ? `<p class="sheet-sub">${SENT_LINE}</p>` : ""}
+      <ul class="rules">
         <li>לנחש את המילה הנסתרת בשישה ניחושים.</li>
         <li>כל ניחוש הוא מילה אמיתית בת חמש אותיות.</li>
         <li>אחרי כל ניחוש, האריחים מראים כמה קרוב הוא.</li>
@@ -265,7 +289,8 @@ function endSheet(state: GameState, meaning: string | null): string {
   const lost = state.status === "lost";
   return sheet(
     { id: "sheet-title", title: headline, dismiss: "dismiss" },
-    `${sub ? `<p class="sheet-sub">${sub}</p>` : ""}
+    `${state.sent ? `<p class="sheet-sub">${SENT_LINE}</p>` : ""}
+      ${sub ? `<p class="sheet-sub">${sub}</p>` : ""}
       ${lost ? `<p class="sheet-sub">המילה הייתה:</p>` : ""}
       ${lost ? `<div class="row solution-row" role="img" aria-label="${solutionText(state)}">${solutionTiles}</div>` : ""}
       ${state.hard ? '<span class="hard-badge">מילה קשה</span>' : ""}
@@ -304,14 +329,14 @@ function announceResult(message: string): void {
   if (region.textContent !== message) region.textContent = message;
 }
 
-function overlayHtml(overlay: Overlay, loading: boolean): string {
+function overlayHtml(overlay: Overlay, { loading, sent }: GameState): string {
   switch (overlay.kind) {
     case "confirm":
-      return abandonDialog();
+      return abandonDialog(overlay.sent);
     case "stats":
       return statsSheet(overlay.stats);
     case "how":
-      return howToPlaySheet();
+      return howToPlaySheet(sent);
     case "about":
       return aboutSheet();
     case "send":
@@ -346,13 +371,14 @@ export function render(
   revealing = false,
 ): void {
   const spent = state.guesses.length - (revealing ? 1 : 0);
+  if (state.status === "playing") won = null;
   const shownSheet = root.querySelector(".sheet")?.getAttribute("aria-labelledby");
   root.innerHTML = `
-    <header><div class="lives" aria-hidden="true">${lives(spent)}</div><h1>וורדל</h1><div class="header-end"><button class="icon" data-key="how" aria-label="איך משחקים"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.2 2.6c-.9.5-1.4 1-1.4 2"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg></button><button class="icon" data-key="send" aria-label="שליחת מילה"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></button><button class="icon" data-key="stats" aria-label="סטטיסטיקה"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="4" width="4" height="17" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/></svg></button>${state.status === "playing" ? '<button class="icon" data-key="new" aria-label="חידה חדשה"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/></svg></button>' : ""}</div></header>
-    <div class="hard-slot">${state.hard ? '<span class="hard-badge">מילה קשה</span>' : ""}</div>
+    <header><div class="lives" aria-hidden="true">${lives(spent)}</div><h1>וורדל</h1><nav>${action("how", "איך משחקים", HELP)}${action("send", "שליחת מילה", SEND)}${action("stats", "סטטיסטיקה", BARS)}${state.status === "playing" ? action("new", "חידה חדשה", AGAIN) : ""}</nav></header>
+    <div class="hard-slot">${state.hard ? '<span class="hard-badge">מילה קשה</span>' : ""}${state.sent && state.guesses.length === 0 ? `<span>${SENT_LINE}</span>` : ""}</div>
     <div class="board">${board(state, revealing)}</div>
     ${view.sheet === "dismissed" ? '<button class="new-puzzle bar" data-key="new">חידה חדשה</button>' : `<div class="keyboard">${keyboard(state)}</div>`}
-    ${view.overlay ? overlayHtml(view.overlay, state.loading) : view.sheet === "open" ? endSheet(state, view.meaning) : ""}`;
+    ${view.overlay ? overlayHtml(view.overlay, state) : view.sheet === "open" ? endSheet(state, view.meaning) : ""}`;
   const sheetEl = root.querySelector<HTMLElement>(".sheet");
   if (sheetEl) {
     // A sheet that was already up stays put instead of sliding in again.
