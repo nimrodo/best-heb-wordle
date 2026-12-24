@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-24T19:44:06+00:00",
+  "generatedAt": "2026-12-24T19:59:57+00:00",
   "title": "Design System: וורדל",
   "extensions": {
     "colorMeta": {
@@ -262,16 +262,31 @@
       "absent-fill": {
         "role": "neutral",
         "displayName": "Absent Fill",
-        "canonical": "#120f33",
+        "canonical": "#35315a",
         "tonalRamp": [
-          "oklch(15% 0.034 282)",
-          "oklch(26% 0.044 282)",
-          "oklch(38% 0.054 282)",
-          "oklch(49% 0.064 282)",
-          "oklch(61% 0.064 282)",
-          "oklch(72% 0.054 282)",
-          "oklch(84% 0.044 282)",
-          "oklch(95% 0.034 282)"
+          "oklch(15% 0.035 286)",
+          "oklch(26% 0.045 286)",
+          "oklch(38% 0.056 286)",
+          "oklch(49% 0.066 286)",
+          "oklch(61% 0.066 286)",
+          "oklch(72% 0.056 286)",
+          "oklch(84% 0.045 286)",
+          "oklch(95% 0.035 286)"
+        ]
+      },
+      "absent-ink": {
+        "role": "neutral",
+        "displayName": "Absent Ink",
+        "canonical": "#c9c5e6",
+        "tonalRamp": [
+          "oklch(15% 0.023 291)",
+          "oklch(26% 0.029 291)",
+          "oklch(38% 0.036 291)",
+          "oklch(49% 0.043 291)",
+          "oklch(61% 0.043 291)",
+          "oklch(72% 0.036 291)",
+          "oklch(84% 0.029 291)",
+          "oklch(95% 0.023 291)"
         ]
       },
       "absent-key": {
@@ -289,24 +304,9 @@
           "oklch(95% 0.037 281)"
         ]
       },
-      "absent-edge": {
+      "absent-key-ink": {
         "role": "neutral",
-        "displayName": "Absent Edge",
-        "canonical": "#6f66c4",
-        "tonalRamp": [
-          "oklch(15% 0.071 285)",
-          "oklch(26% 0.091 285)",
-          "oklch(38% 0.111 285)",
-          "oklch(49% 0.131 285)",
-          "oklch(61% 0.131 285)",
-          "oklch(72% 0.111 285)",
-          "oklch(84% 0.091 285)",
-          "oklch(95% 0.071 285)"
-        ]
-      },
-      "absent-ink": {
-        "role": "neutral",
-        "displayName": "Absent Ink",
+        "displayName": "Absent Key Ink",
         "canonical": "#8a84c8",
         "tonalRamp": [
           "oklch(15% 0.050 287)",
@@ -435,9 +435,9 @@
       "name": "Absent tile",
       "kind": "custom",
       "refersTo": "tile-absent",
-      "description": "Letter ruled out: dim with outline.",
+      "description": "Letter ruled out: flat slate.",
       "html": "<div class=\"ds-tile ds-absent\">ח</div>",
-      "css": ".ds-tile{font-family:Rubik,sans-serif;color:#efeaff;box-sizing:border-box;width:62px;height:62px;display:grid;place-items:center;border-radius:12px;background:#1b1749;border:2px solid #342d78;font-size:37px;font-weight:800}.ds-tile.ds-absent{background:#120f33;border-color:#6f66c4;color:#8a84c8}"
+      "css": ".ds-tile{font-family:Rubik,sans-serif;color:#efeaff;box-sizing:border-box;width:62px;height:62px;display:grid;place-items:center;border-radius:12px;background:#1b1749;border:2px solid #342d78;font-size:37px;font-weight:800}.ds-tile.ds-absent{background:#35315a;border-color:#35315a;color:#c9c5e6}"
     },
     {
       "name": "Key",
@@ -485,7 +485,7 @@
     "overview": "\n**Creative North Star: \"Neon Love Letter\"**\n\nA game made for one person, lit like a sign in a dark room. A deep violet night holds a framed board, and three neon colours do the talking. Pink is the affectionate voice: the title, the invitation to play again, and the heart that fills the screen as a surprise.\n\nThe letter has to be legible. Clarity and focus come first: a tile's state reads at a glance on a phone, and glow reinforces that state without replacing it. Everything around the board stays quiet, centred and single-column.\n\nThis system rejects a NYT Wordle clone (white page, flat grey, green and yellow squares), childish cartoon styling (mascots, bubble lettering) and a corporate app (neutral greys, flat business cards).",
     "keyCharacteristics": [
       "Dark violet ground with mint, amber and pink light",
-      "Tile states differ by shape as well as colour: solid, hollow, dimmed",
+      "Tile states differ by shape as well as colour: solid, hollow, flat slate",
       "Heavy Hebrew type, right to left",
       "One phone-width column: header, board, keyboard",
       "Bouncy feedback on play, calm everywhere else"
@@ -493,7 +493,7 @@
     "rules": [
       {
         "name": "The Shape Before Colour Rule",
-        "body": "Correct is solid, present is hollow, absent is dim with an outline. Any new state needs its own shape, and keys mirror tiles.",
+        "body": "Correct is lit solid, present is a hollow outline, absent is flat: no outline, glow or key ledge. Any new state needs its own shape.",
         "section": "colors"
       },
       {
@@ -511,7 +511,7 @@
       "**Do** give every state a shape difference as well as a colour.",
       "**Do** keep the keyboard and primary action within reach at the bottom of a phone screen.",
       "**Do** provide a reduced-motion form for every new animation.",
-      "**Do** keep absent outlines at 3.7:1 or better."
+      "**Do** keep letters on ruled-out tiles and keys at 4.5:1 or better."
     ],
     "donts": [
       "**Don't** drift into a NYT Wordle clone: white page, flat grey, green and yellow squares.",
@@ -523,6 +523,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "cbd9b1cd2223bcd9f04e9761c1d5fc11359771af07a60fffcf365e64f42d3dbc"
+    "digest": "a4bcd1a09f12025f86c5863dbd8651abfbd57e358f964cb0bd252f18df968523"
   }
 }

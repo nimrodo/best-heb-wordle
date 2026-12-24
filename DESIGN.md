@@ -19,10 +19,10 @@ colors:
   love-pink: "#ff4fa3"
   text: "#efeaff"
   white: "#ffffff"
-  absent-fill: "#120f33"
+  absent-fill: "#35315a"
+  absent-ink: "#c9c5e6"
   absent-key: "#15123a"
-  absent-edge: "#6f66c4"
-  absent-ink: "#8a84c8"
+  absent-key-ink: "#8a84c8"
 typography:
   display:
     fontFamily: "Rubik, sans-serif"
@@ -85,7 +85,7 @@ components:
     textColor: "{colors.text}"
     typography: "{typography.tile}"
     rounded: "{rounded.tile}"
-    size: "min(14.5vw, 62px, max(36px, (100dvh - 392px) / 6))"
+    size: "min(14.5vw, 62px, max(34px, (100dvh - 428px) / 6))"
   tile-correct:
     backgroundColor: "{colors.mint}"
     textColor: "{colors.mint-ink}"
@@ -130,7 +130,7 @@ components:
     padding: "3px 14px"
   toast:
     backgroundColor: "{colors.love-pink}"
-    textColor: "{colors.white}"
+    textColor: "{colors.night}"
     rounded: "{rounded.key}"
     padding: "10px 20px"
 ---
@@ -150,7 +150,7 @@ This system rejects a NYT Wordle clone (white page, flat grey, green and yellow 
 **Key Characteristics:**
 
 - Dark violet ground with mint, amber and pink light
-- Tile states differ by shape as well as colour: solid, hollow, dimmed
+- Tile states differ by shape as well as colour: solid, hollow, flat slate
 - Heavy Hebrew type, right to left
 - One phone-width column: header, board, keyboard
 - Bouncy feedback on play, calm everywhere else
@@ -177,12 +177,12 @@ Three neon lights on layers of violet-black.
 - **Panel**: the board and sheets.
 - **Tile Well**, **Tile Rim**, **Key** and **Key Ledge**: empty tiles, inputs, stat tiles and the keyboard.
 - **Frame Violet**: hairlines around the board, sheets and secondary buttons. **Typing Violet**: a typed, unscored tile.
-- **Absent Fill**, **Absent Key**, **Absent Edge** and **Absent Ink**: a ruled-out letter, dimmed but outlined. The edge holds at least 3.7:1 against the board and tile backgrounds.
-- **Text**: a lavender-tinted white. **White** is used only for the title and toast.
+- **Absent Fill** and **Absent Ink**: a ruled-out tile, a flat slate block. **Absent Key** and **Absent Key Ink**: a ruled-out key, darker than the rest.
+- **Text**: a lavender-tinted white. **White** is used only for the title; the toast takes Night text on pink.
 
 ### Named Rules
 
-**The Shape Before Colour Rule.** Correct is solid, present is hollow, absent is dim with an outline. Any new state needs its own shape, and keys mirror tiles.
+**The Shape Before Colour Rule.** Correct is lit solid, present is a hollow outline, absent is flat: no outline, glow or key ledge. Any new state needs its own shape.
 
 **The One Meaning Rule.** Mint and amber report the game's state. Do not spend them on decoration.
 
@@ -209,9 +209,9 @@ Headings wrap balanced, sheet copy wraps `pretty`, and stats use tabular numeral
 
 ## Layout
 
-A single centred column filling at least the dynamic viewport height. The header is a three-column grid with lives at the start, the title centred and icon buttons at the end. The board follows with 20px above and below, and the keyboard is pushed to the bottom.
+A single centred column filling at least the dynamic viewport height. The header has lives and the title on one row and a row of labelled actions under them. The board follows with 20px above and below, and the keyboard is pushed to the bottom.
 
-Tiles scale with the screen (14.5vw, capped at 62px, and smaller on short screens so the keyboard stays in view) on a 7px gap. The keyboard and sheets cap at 460px. Every letter key is the same width: a row is 9.5 units, with Enter and Backspace taking 1.5. There are no width breakpoints.
+Tiles scale with the screen (14.5vw, capped at 62px, and smaller on short screens so the keyboard stays in view) on a 7px gap. The keyboard and sheets cap at 460px. Every letter key is the same width: a row is 9.5 units, with Enter and Backspace taking 1.5. There are no width breakpoints. On a phone held sideways (landscape, under 500px tall) the header is one row and the board stands beside the keyboard.
 
 The page is right to left; keyboard rows are set left to right so their key order is fixed. Use logical properties such as `inset-inline-start`.
 
@@ -245,7 +245,7 @@ Clear first: each control shows what it is and what state it is in.
 
 - **Primary:** full width, solid Love Pink with Night text, 800 at `--text-xl`, 16px radius, pink glow. Disabled: half opacity, no glow. One per sheet.
 - **Secondary:** transparent with a 1.5px Frame Violet ring.
-- **Link and icon:** underlined text, or a bare line icon (22px, 2.4 stroke) in a target 44px tall and at least 38px wide; the close button is 44px square.
+- **Link and icon:** underlined text, or a header action: a line icon (22px, 2.4 stroke) over a Label-size name, at least 44px tall; the close button is 44px square.
 - **States:** no hover styles. Keyboard focus is a 2px Text outline, offset 3px.
 
 ### Board tiles
@@ -254,7 +254,7 @@ Empty: Tile Well with a Tile Rim border. Filled: Typing Violet border and glow. 
 
 ### Keyboard
 
-56px tall keys that press down into their ledge. Scored keys repeat the tile treatment.
+56px tall keys that press down into their ledge. Correct and present keys repeat the tile treatment; ruled-out keys go dark and flat.
 
 ### Sheets
 
@@ -281,7 +281,7 @@ Under reduced motion, reveals become a 150ms fade, shake, bounce and sheet slide
 - **Do** give every state a shape difference as well as a colour.
 - **Do** keep the keyboard and primary action within reach at the bottom of a phone screen.
 - **Do** provide a reduced-motion form for every new animation.
-- **Do** keep absent outlines at 3.7:1 or better.
+- **Do** keep letters on ruled-out tiles and keys at 4.5:1 or better.
 
 ### Don't:
 
