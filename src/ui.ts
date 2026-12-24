@@ -96,8 +96,13 @@ function startReveal(root: HTMLElement): void {
   });
 }
 
-// Visible text of the special keys. Enter's text is its accessible name; the ⌫ symbol needs a spoken one.
-const KEY_LABEL: Record<string, string> = { enter: "שליחה", backspace: "⌫" };
+const icon = (paths: string, size = 22) =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const CROSS = '<path d="M6 6l12 12M18 6 6 18"/>';
+const BACKSPACE = '<path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6.5-7z"/><path d="m11.5 9.5 5 5m0-5-5 5"/>';
+
+// Visible text of the special keys. Enter's text is its accessible name; the Backspace icon needs a spoken one.
+const KEY_LABEL: Record<string, string> = { enter: "שליחה", backspace: icon(BACKSPACE) };
 const KEY_NAME: Record<string, string> = { backspace: "מחיקה" };
 
 // Screen-reader names for a Mark.
@@ -142,7 +147,7 @@ function sheet({ id, title, dismiss, cls = "", role = "dialog", closable = true 
   return `
     <div class="backdrop" data-key="${dismiss}"></div>
     <section class="${`sheet ${cls}`.trim()}" role="${role}" aria-modal="true" aria-labelledby="${id}">
-      ${closable ? `<button class="sheet-close" data-key="${dismiss}" aria-label="סגירה">✕</button>` : ""}
+      ${closable ? `<button class="sheet-close" data-key="${dismiss}" aria-label="סגירה">${icon(CROSS, 20)}</button>` : ""}
       <h2 id="${id}">${title}</h2>
       ${content}
     </section>`;
@@ -195,8 +200,8 @@ function statsSheet(stats: Stats): string {
     `<div class="stat-tiles">
         ${tile(sum.played, "חידות")}${tile(`${sum.winRate}%`, "אחוז הצלחה")}${tile(sum.streak, "רצף נוכחי")}${tile(sum.bestStreak, "רצף שיא")}
       </div>
-      <div class="dist" aria-label="התפלגות הצלחות לפי מספר ניחושים">
-        ${sum.distribution.map((n, i) => bar(String(i + 1), n)).join("")}${bar("✕", sum.losses, true)}
+      <div class="dist" role="group" aria-label="התפלגות הצלחות לפי מספר ניחושים">
+        ${sum.distribution.map((n, i) => bar(String(i + 1), n)).join("")}${bar(`<span role="img" aria-label="הפסד">${icon(CROSS, 14)}</span>`, sum.losses, true)}
       </div>
       <p class="sheet-sub">${hardLine(stats)}</p>`,
   );
@@ -325,7 +330,7 @@ function focusSelector(overlay: Overlay | null): string {
     case "about":
       return ".sheet .new-puzzle, .sheet .secondary";
     case "send":
-      return ".sheet input:not([disabled]), .sheet .sheet-close";
+      return ".sheet input:not([disabled], [readonly])";
     default:
       return ".sheet .new-puzzle";
   }
@@ -341,16 +346,26 @@ export function render(
   revealing = false,
 ): void {
   const spent = state.guesses.length - (revealing ? 1 : 0);
+  const shownSheet = root.querySelector(".sheet")?.getAttribute("aria-labelledby");
   root.innerHTML = `
     <header><div class="lives" aria-hidden="true">${lives(spent)}</div><h1>וורדל</h1><div class="header-end"><button class="icon" data-key="how" aria-label="איך משחקים"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 1 1 4.2 2.6c-.9.5-1.4 1-1.4 2"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg></button><button class="icon" data-key="send" aria-label="שליחת מילה"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></svg></button><button class="icon" data-key="stats" aria-label="סטטיסטיקה"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="4" width="4" height="17" rx="1"/><rect x="17" y="9" width="4" height="12" rx="1"/></svg></button>${state.status === "playing" ? '<button class="icon" data-key="new" aria-label="חידה חדשה"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/></svg></button>' : ""}</div></header>
     <div class="hard-slot">${state.hard ? '<span class="hard-badge">מילה קשה</span>' : ""}</div>
     <div class="board">${board(state, revealing)}</div>
     ${view.sheet === "dismissed" ? '<button class="new-puzzle bar" data-key="new">חידה חדשה</button>' : `<div class="keyboard">${keyboard(state)}</div>`}
     ${view.overlay ? overlayHtml(view.overlay, state.loading) : view.sheet === "open" ? endSheet(state, view.meaning) : ""}`;
+  const sheetEl = root.querySelector<HTMLElement>(".sheet");
+  if (sheetEl) {
+    // A sheet that was already up stays put instead of sliding in again.
+    if (sheetEl.getAttribute("aria-labelledby") === shownSheet) sheetEl.style.animation = "none";
+    // What is behind a sheet can't be focused or read.
+    for (const el of root.children) if (!el.matches(".backdrop, .sheet")) el.setAttribute("inert", "");
+  }
   showToast(state.toast);
   announceResult(announcement(state));
   if (revealing) startReveal(root);
-  root.querySelector<HTMLElement>(focusSelector(view.overlay))?.focus();
+  // A sheet with nothing to type into falls back to its close button.
+  const focusTarget = root.querySelector(focusSelector(view.overlay)) ?? root.querySelector(".sheet-close");
+  (focusTarget as HTMLElement | null)?.focus();
   const form = root.querySelector<HTMLFormElement>("form.send-form");
   form?.addEventListener("submit", (event) => {
     event.preventDefault();
