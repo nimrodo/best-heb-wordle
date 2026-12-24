@@ -1,0 +1,528 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T19:44:06+00:00",
+  "title": "Design System: וורדל",
+  "extensions": {
+    "colorMeta": {
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "#0d0b26",
+        "tonalRamp": [
+          "oklch(15% 0.027 282)",
+          "oklch(26% 0.035 282)",
+          "oklch(38% 0.042 282)",
+          "oklch(49% 0.050 282)",
+          "oklch(61% 0.050 282)",
+          "oklch(72% 0.042 282)",
+          "oklch(84% 0.035 282)",
+          "oklch(95% 0.027 282)"
+        ]
+      },
+      "violet-haze": {
+        "role": "neutral",
+        "displayName": "Violet Haze",
+        "canonical": "#2b1768",
+        "tonalRamp": [
+          "oklch(15% 0.066 286)",
+          "oklch(26% 0.085 286)",
+          "oklch(38% 0.103 286)",
+          "oklch(49% 0.122 286)",
+          "oklch(61% 0.122 286)",
+          "oklch(72% 0.103 286)",
+          "oklch(84% 0.085 286)",
+          "oklch(95% 0.066 286)"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#14113a",
+        "tonalRamp": [
+          "oklch(15% 0.038 281)",
+          "oklch(26% 0.049 281)",
+          "oklch(38% 0.060 281)",
+          "oklch(49% 0.071 281)",
+          "oklch(61% 0.071 281)",
+          "oklch(72% 0.060 281)",
+          "oklch(84% 0.049 281)",
+          "oklch(95% 0.038 281)"
+        ]
+      },
+      "tile-well": {
+        "role": "neutral",
+        "displayName": "Tile Well",
+        "canonical": "#1b1749",
+        "tonalRamp": [
+          "oklch(15% 0.045 281)",
+          "oklch(26% 0.058 281)",
+          "oklch(38% 0.070 281)",
+          "oklch(49% 0.083 281)",
+          "oklch(61% 0.083 281)",
+          "oklch(72% 0.070 281)",
+          "oklch(84% 0.058 281)",
+          "oklch(95% 0.045 281)"
+        ]
+      },
+      "tile-rim": {
+        "role": "neutral",
+        "displayName": "Tile Rim",
+        "canonical": "#342d78",
+        "tonalRamp": [
+          "oklch(15% 0.062 282)",
+          "oklch(26% 0.079 282)",
+          "oklch(38% 0.097 282)",
+          "oklch(49% 0.115 282)",
+          "oklch(61% 0.115 282)",
+          "oklch(72% 0.097 282)",
+          "oklch(84% 0.079 282)",
+          "oklch(95% 0.062 282)"
+        ]
+      },
+      "key": {
+        "role": "neutral",
+        "displayName": "Key",
+        "canonical": "#231e5c",
+        "tonalRamp": [
+          "oklch(15% 0.053 281)",
+          "oklch(26% 0.069 281)",
+          "oklch(38% 0.084 281)",
+          "oklch(49% 0.099 281)",
+          "oklch(61% 0.099 281)",
+          "oklch(72% 0.084 281)",
+          "oklch(84% 0.069 281)",
+          "oklch(95% 0.053 281)"
+        ]
+      },
+      "key-ledge": {
+        "role": "neutral",
+        "displayName": "Key Ledge",
+        "canonical": "#0b0924",
+        "tonalRamp": [
+          "oklch(15% 0.027 282)",
+          "oklch(26% 0.035 282)",
+          "oklch(38% 0.043 282)",
+          "oklch(49% 0.050 282)",
+          "oklch(61% 0.050 282)",
+          "oklch(72% 0.043 282)",
+          "oklch(84% 0.035 282)",
+          "oklch(95% 0.027 282)"
+        ]
+      },
+      "life-spent": {
+        "role": "neutral",
+        "displayName": "Life Spent",
+        "canonical": "#2a2750",
+        "tonalRamp": [
+          "oklch(15% 0.036 284)",
+          "oklch(26% 0.047 284)",
+          "oklch(38% 0.057 284)",
+          "oklch(49% 0.067 284)",
+          "oklch(61% 0.067 284)",
+          "oklch(72% 0.057 284)",
+          "oklch(84% 0.047 284)",
+          "oklch(95% 0.036 284)"
+        ]
+      },
+      "frame-violet": {
+        "role": "neutral",
+        "displayName": "Frame Violet",
+        "canonical": "#4d3fb8",
+        "tonalRamp": [
+          "oklch(15% 0.091 282)",
+          "oklch(26% 0.117 282)",
+          "oklch(38% 0.143 282)",
+          "oklch(49% 0.169 282)",
+          "oklch(61% 0.169 282)",
+          "oklch(72% 0.143 282)",
+          "oklch(84% 0.117 282)",
+          "oklch(95% 0.091 282)"
+        ]
+      },
+      "typing-violet": {
+        "role": "neutral",
+        "displayName": "Typing Violet",
+        "canonical": "#8f7dff",
+        "tonalRamp": [
+          "oklch(15% 0.093 287)",
+          "oklch(26% 0.120 287)",
+          "oklch(38% 0.146 287)",
+          "oklch(49% 0.173 287)",
+          "oklch(61% 0.173 287)",
+          "oklch(72% 0.146 287)",
+          "oklch(84% 0.120 287)",
+          "oklch(95% 0.093 287)"
+        ]
+      },
+      "mint": {
+        "role": "secondary",
+        "displayName": "Signal Mint",
+        "canonical": "#2dffb2",
+        "tonalRamp": [
+          "oklch(15% 0.094 162)",
+          "oklch(26% 0.121 162)",
+          "oklch(38% 0.148 162)",
+          "oklch(49% 0.174 162)",
+          "oklch(61% 0.174 162)",
+          "oklch(72% 0.148 162)",
+          "oklch(84% 0.121 162)",
+          "oklch(95% 0.094 162)"
+        ]
+      },
+      "mint-ink": {
+        "role": "secondary",
+        "displayName": "Mint Ink",
+        "canonical": "#012a1c",
+        "tonalRamp": [
+          "oklch(15% 0.026 165)",
+          "oklch(26% 0.033 165)",
+          "oklch(38% 0.041 165)",
+          "oklch(49% 0.048 165)",
+          "oklch(61% 0.048 165)",
+          "oklch(72% 0.041 165)",
+          "oklch(84% 0.033 165)",
+          "oklch(95% 0.026 165)"
+        ]
+      },
+      "mint-ledge": {
+        "role": "secondary",
+        "displayName": "Mint Ledge",
+        "canonical": "#0a6e4c",
+        "tonalRamp": [
+          "oklch(15% 0.050 163)",
+          "oklch(26% 0.065 163)",
+          "oklch(38% 0.079 163)",
+          "oklch(49% 0.093 163)",
+          "oklch(61% 0.093 163)",
+          "oklch(72% 0.079 163)",
+          "oklch(84% 0.065 163)",
+          "oklch(95% 0.050 163)"
+        ]
+      },
+      "amber": {
+        "role": "tertiary",
+        "displayName": "Lamp Amber",
+        "canonical": "#ffc531",
+        "tonalRamp": [
+          "oklch(15% 0.081 85)",
+          "oklch(26% 0.105 85)",
+          "oklch(38% 0.128 85)",
+          "oklch(49% 0.151 85)",
+          "oklch(61% 0.151 85)",
+          "oklch(72% 0.128 85)",
+          "oklch(84% 0.105 85)",
+          "oklch(95% 0.081 85)"
+        ]
+      },
+      "love-pink": {
+        "role": "primary",
+        "displayName": "Love Pink",
+        "canonical": "#ff4fa3",
+        "tonalRamp": [
+          "oklch(15% 0.111 355)",
+          "oklch(26% 0.143 355)",
+          "oklch(38% 0.175 355)",
+          "oklch(49% 0.207 355)",
+          "oklch(61% 0.207 355)",
+          "oklch(72% 0.175 355)",
+          "oklch(84% 0.143 355)",
+          "oklch(95% 0.111 355)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "#efeaff",
+        "tonalRamp": [
+          "oklch(15% 0.014 297)",
+          "oklch(26% 0.018 297)",
+          "oklch(38% 0.022 297)",
+          "oklch(49% 0.026 297)",
+          "oklch(61% 0.026 297)",
+          "oklch(72% 0.022 297)",
+          "oklch(84% 0.018 297)",
+          "oklch(95% 0.014 297)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "absent-fill": {
+        "role": "neutral",
+        "displayName": "Absent Fill",
+        "canonical": "#120f33",
+        "tonalRamp": [
+          "oklch(15% 0.034 282)",
+          "oklch(26% 0.044 282)",
+          "oklch(38% 0.054 282)",
+          "oklch(49% 0.064 282)",
+          "oklch(61% 0.064 282)",
+          "oklch(72% 0.054 282)",
+          "oklch(84% 0.044 282)",
+          "oklch(95% 0.034 282)"
+        ]
+      },
+      "absent-key": {
+        "role": "neutral",
+        "displayName": "Absent Key",
+        "canonical": "#15123a",
+        "tonalRamp": [
+          "oklch(15% 0.037 281)",
+          "oklch(26% 0.048 281)",
+          "oklch(38% 0.059 281)",
+          "oklch(49% 0.069 281)",
+          "oklch(61% 0.069 281)",
+          "oklch(72% 0.059 281)",
+          "oklch(84% 0.048 281)",
+          "oklch(95% 0.037 281)"
+        ]
+      },
+      "absent-edge": {
+        "role": "neutral",
+        "displayName": "Absent Edge",
+        "canonical": "#6f66c4",
+        "tonalRamp": [
+          "oklch(15% 0.071 285)",
+          "oklch(26% 0.091 285)",
+          "oklch(38% 0.111 285)",
+          "oklch(49% 0.131 285)",
+          "oklch(61% 0.131 285)",
+          "oklch(72% 0.111 285)",
+          "oklch(84% 0.091 285)",
+          "oklch(95% 0.071 285)"
+        ]
+      },
+      "absent-ink": {
+        "role": "neutral",
+        "displayName": "Absent Ink",
+        "canonical": "#8a84c8",
+        "tonalRamp": [
+          "oklch(15% 0.050 287)",
+          "oklch(26% 0.065 287)",
+          "oklch(38% 0.079 287)",
+          "oklch(49% 0.093 287)",
+          "oklch(61% 0.093 287)",
+          "oklch(72% 0.079 287)",
+          "oklch(84% 0.065 287)",
+          "oklch(95% 0.050 287)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The game's name."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Sheet headings."
+      },
+      "tile": {
+        "displayName": "Tile",
+        "purpose": "Board letters."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Primary button."
+      },
+      "key": {
+        "displayName": "Key",
+        "purpose": "Letter keys."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Subtitles, Meanings, secondary buttons."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Rules, examples, links, errors."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Hard word badge, link field."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Captions and credits."
+      }
+    },
+    "shadows": [
+      {
+        "name": "Board frame",
+        "value": "0 0 0 1.5px #4d3fb8, 0 0 40px #5a3fd855 inset, 0 0 50px #5a3fd833",
+        "purpose": "the board."
+      },
+      {
+        "name": "Sheet lift",
+        "value": "0 0 0 1.5px #4d3fb8, 0 -10px 50px #5a3fd855",
+        "purpose": "bottom sheets over a dimmed backdrop (`#05041599`)."
+      },
+      {
+        "name": "Correct glow",
+        "value": "0 0 22px #2dffb299",
+        "purpose": "solved tiles."
+      },
+      {
+        "name": "Present glow",
+        "value": "0 0 16px #ffc53166, inset 0 0 14px #ffc53155",
+        "purpose": "hollow amber tiles."
+      },
+      {
+        "name": "Typing glow",
+        "value": "0 0 14px #8f7dff88",
+        "purpose": "filled, unscored tiles."
+      },
+      {
+        "name": "Pink glow",
+        "value": "0 0 22px #ff4fa3",
+        "purpose": "the primary button; the toast uses 30px."
+      },
+      {
+        "name": "Key ledge",
+        "value": "0 3px 0 #0b0924",
+        "purpose": "keys, shrinking to 1px when pressed with a 2px drop."
+      }
+    ],
+    "motion": [
+      {
+        "name": "tile-reveal",
+        "value": "500ms pop, 280ms stagger",
+        "purpose": "Scoring a Guess."
+      },
+      {
+        "name": "sheet-slide",
+        "value": "0.35s slide up",
+        "purpose": "Opening a sheet."
+      },
+      {
+        "name": "heart",
+        "value": "1s scale and fade",
+        "purpose": "The surprise heart."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Correct tile",
+      "kind": "custom",
+      "refersTo": "tile-correct",
+      "description": "Right letter, right place: solid.",
+      "html": "<div class=\"ds-tile ds-correct\">ש</div>",
+      "css": ".ds-tile{font-family:Rubik,sans-serif;color:#efeaff;box-sizing:border-box;width:62px;height:62px;display:grid;place-items:center;border-radius:12px;background:#1b1749;border:2px solid #342d78;font-size:37px;font-weight:800}.ds-tile.ds-correct{background:#2dffb2;border-color:#2dffb2;color:#012a1c;box-shadow:0 0 22px #2dffb299}"
+    },
+    {
+      "name": "Present tile",
+      "kind": "custom",
+      "refersTo": "tile-present",
+      "description": "Letter is elsewhere: hollow.",
+      "html": "<div class=\"ds-tile ds-present\">ל</div>",
+      "css": ".ds-tile{font-family:Rubik,sans-serif;color:#efeaff;box-sizing:border-box;width:62px;height:62px;display:grid;place-items:center;border-radius:12px;background:#1b1749;border:2px solid #342d78;font-size:37px;font-weight:800}.ds-tile.ds-present{background:transparent;border-color:#ffc531;color:#ffc531;box-shadow:0 0 16px #ffc53166,inset 0 0 14px #ffc53155}"
+    },
+    {
+      "name": "Absent tile",
+      "kind": "custom",
+      "refersTo": "tile-absent",
+      "description": "Letter ruled out: dim with outline.",
+      "html": "<div class=\"ds-tile ds-absent\">ח</div>",
+      "css": ".ds-tile{font-family:Rubik,sans-serif;color:#efeaff;box-sizing:border-box;width:62px;height:62px;display:grid;place-items:center;border-radius:12px;background:#1b1749;border:2px solid #342d78;font-size:37px;font-weight:800}.ds-tile.ds-absent{background:#120f33;border-color:#6f66c4;color:#8a84c8}"
+    },
+    {
+      "name": "Key",
+      "kind": "button",
+      "refersTo": "key",
+      "description": "Keyboard letter key with a pressable ledge.",
+      "html": "<button class=\"ds-key\">א</button>",
+      "css": ".ds-key{font-family:Rubik,sans-serif;color:#efeaff;box-sizing:border-box;width:42px;height:56px;border:0;border-radius:14px;background:#231e5c;font-size:1.375rem;font-weight:600;box-shadow:0 3px 0 #0b0924;cursor:pointer}.ds-key:active{translate:0 2px;box-shadow:0 1px 0 #0b0924}.ds-key:focus-visible{outline:auto}"
+    },
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one next action.",
+      "html": "<button class=\"ds-primary\">חידה חדשה</button>",
+      "css": ".ds-primary{font-family:Rubik,sans-serif;color:#efeaff;box-sizing:border-box;width:100%;padding:14px;border:0;border-radius:16px;background:#ff4fa3;color:#0d0b26;font-size:1.375rem;font-weight:800;box-shadow:0 0 22px #ff4fa3;cursor:pointer}.ds-primary:disabled{opacity:.5;box-shadow:none}.ds-primary:focus-visible{outline:auto}"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The quieter choice.",
+      "html": "<button class=\"ds-secondary\">להמשיך לשחק</button>",
+      "css": ".ds-secondary{font-family:Rubik,sans-serif;color:#efeaff;box-sizing:border-box;width:100%;padding:12px;border:0;border-radius:16px;background:none;font-size:1.125rem;box-shadow:0 0 0 1.5px #4d3fb8;cursor:pointer}.ds-secondary:focus-visible{outline:auto}"
+    },
+    {
+      "name": "Word input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Send-a-word field.",
+      "html": "<input class=\"ds-input\" dir=\"rtl\" aria-label=\"המילה לשליחה\">",
+      "css": ".ds-input{font-family:Rubik,sans-serif;color:#efeaff;box-sizing:border-box;width:100%;padding:12px;border-radius:16px;text-align:center;background:#1b1749;border:2px solid #342d78;font-size:1.375rem}.ds-input:focus-visible{outline:auto}"
+    },
+    {
+      "name": "Hard word badge",
+      "kind": "chip",
+      "refersTo": "hard-badge",
+      "description": "Warns of an uncommon Solution.",
+      "html": "<span class=\"ds-hard\">מילה קשה</span>",
+      "css": ".ds-hard{font-family:Rubik,sans-serif;display:inline-block;padding:3px 14px;border-radius:99px;font-size:.875rem;font-weight:800;border:2px solid #ffc531;color:#ffc531;box-shadow:0 0 14px #ffc53155}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Neon Love Letter",
+    "overview": "\n**Creative North Star: \"Neon Love Letter\"**\n\nA game made for one person, lit like a sign in a dark room. A deep violet night holds a framed board, and three neon colours do the talking. Pink is the affectionate voice: the title, the invitation to play again, and the heart that fills the screen as a surprise.\n\nThe letter has to be legible. Clarity and focus come first: a tile's state reads at a glance on a phone, and glow reinforces that state without replacing it. Everything around the board stays quiet, centred and single-column.\n\nThis system rejects a NYT Wordle clone (white page, flat grey, green and yellow squares), childish cartoon styling (mascots, bubble lettering) and a corporate app (neutral greys, flat business cards).",
+    "keyCharacteristics": [
+      "Dark violet ground with mint, amber and pink light",
+      "Tile states differ by shape as well as colour: solid, hollow, dimmed",
+      "Heavy Hebrew type, right to left",
+      "One phone-width column: header, board, keyboard",
+      "Bouncy feedback on play, calm everywhere else"
+    ],
+    "rules": [
+      {
+        "name": "The Shape Before Colour Rule",
+        "body": "Correct is solid, present is hollow, absent is dim with an outline. Any new state needs its own shape, and keys mirror tiles.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Meaning Rule",
+        "body": "Mint and amber report the game's state. Do not spend them on decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Light Means Something Rule",
+        "body": "Glow marks game state, the frame of play, the title or the next action. Absent letters never glow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** give every state a shape difference as well as a colour.",
+      "**Do** keep the keyboard and primary action within reach at the bottom of a phone screen.",
+      "**Do** provide a reduced-motion form for every new animation.",
+      "**Do** keep absent outlines at 3.7:1 or better."
+    ],
+    "donts": [
+      "**Don't** drift into a NYT Wordle clone: white page, flat grey, green and yellow squares.",
+      "**Don't** use childish cartoon styling: mascots, bubble lettering.",
+      "**Don't** flatten it into a corporate app: neutral greys and business cards.",
+      "**Don't** let glow or motion compete with reading the board."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "cbd9b1cd2223bcd9f04e9761c1d5fc11359771af07a60fffcf365e64f42d3dbc"
+  }
+}
